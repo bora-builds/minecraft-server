@@ -31,7 +31,20 @@ sudo docker run -d --name mc -p 25565:25565 -p 19132:19132/udp -e EULA=TRUE -e T
 To use a specific game version, change `VERSION=LATEST` to the version number.
 Change `MEMORY=4G` to give it more or less RAM.
 
+The first start takes a few minutes. Watch it, and wait for a line containing
+`Done` before going on (Ctrl+C to leave):
+
+```bash
+sudo docker logs -f mc
+```
+
 ## 2. Add the plugins
+
+Make an empty folder for them:
+
+```bash
+mkdir -p ~/mc-plugins && cd ~/mc-plugins
+```
 
 Download Geyser and Floodgate:
 
@@ -45,13 +58,19 @@ wget -O floodgate-spigot.jar https://download.geysermc.org/v2/projects/floodgate
 
 Download the `.jar` files for [ViaVersion](https://modrinth.com/plugin/viaversion),
 [ViaBackwards](https://modrinth.com/plugin/viabackwards) and
-[ViaRewind](https://modrinth.com/plugin/viarewind) into the same folder.
+[ViaRewind](https://modrinth.com/plugin/viarewind) (the Paper versions) and put
+them in `mc-plugins` too.
 
-Move them into the server (run this from a folder that holds only these `.jar`
-files):
+Move them all into the server:
 
 ```bash
-for f in *.jar; do sudo docker cp "$f" mc:/data/plugins/; done
+for f in ~/mc-plugins/*.jar; do sudo docker cp "$f" mc:/data/plugins/; done
+```
+
+Give the server ownership of the files:
+
+```bash
+sudo docker exec mc chown -R 1000:1000 /data/plugins
 ```
 
 Restart to load them:
@@ -75,6 +94,9 @@ Then add two tunnels on the website:
 | --- | --- |
 | Minecraft Java | `127.0.0.1:25565` |
 | Minecraft Bedrock | `127.0.0.1:19132` |
+
+Each tunnel gets a public address. Give your friends the Java or Bedrock one,
+depending on what they play.
 
 ## Everyday commands
 
@@ -120,11 +142,15 @@ sudo docker cp mc:/data/server.properties .
 ```
 
 ```bash
-nano server.properties
+sudo nano server.properties
 ```
 
 ```bash
 sudo docker cp server.properties mc:/data/server.properties
+```
+
+```bash
+sudo docker exec mc chown 1000:1000 /data/server.properties
 ```
 
 ```bash
