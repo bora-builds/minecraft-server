@@ -25,13 +25,42 @@ sudo apt update && sudo apt install -y docker.io
 Running this accepts the [Minecraft EULA](https://www.minecraft.net/eula).
 
 ```bash
-sudo docker run -d --name mc -p 25565:25565 -p 19132:19132/udp -e EULA=TRUE -e TYPE=PAPER -e VERSION=LATEST -e MEMORY=4G -e "MODRINTH_PROJECTS=viaversion,viabackwards,viarewind" -e "PLUGINS=https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot,https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot" -v mc-data:/data --restart unless-stopped itzg/minecraft-server
+sudo docker run -d --name mc -p 25565:25565 -p 19132:19132/udp -e EULA=TRUE -e TYPE=PAPER -e VERSION=LATEST -e MEMORY=4G -v mc-data:/data --restart unless-stopped itzg/minecraft-server
 ```
 
 To use a specific game version, change `VERSION=LATEST` to the version number.
 Change `MEMORY=4G` to give it more or less RAM.
 
-## 2. Connect playit.gg (once)
+## 2. Add the plugins
+
+Download Geyser and Floodgate:
+
+```bash
+wget -O Geyser-Spigot.jar https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
+```
+
+```bash
+wget -O floodgate-spigot.jar https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+```
+
+Download the `.jar` files for [ViaVersion](https://modrinth.com/plugin/viaversion),
+[ViaBackwards](https://modrinth.com/plugin/viabackwards) and
+[ViaRewind](https://modrinth.com/plugin/viarewind) into the same folder.
+
+Move them into the server (run this from a folder that holds only these `.jar`
+files):
+
+```bash
+for f in *.jar; do sudo docker cp "$f" mc:/data/plugins/; done
+```
+
+Restart to load them:
+
+```bash
+sudo docker restart mc
+```
+
+## 3. Connect playit.gg (once)
 
 Create a Docker agent on [playit.gg](https://playit.gg), copy its secret key and
 paste it in place of `YOUR_SECRET_KEY`:
@@ -104,8 +133,8 @@ sudo docker restart mc
 
 ## Changing the setup
 
-To change the version or memory, remove the containers and run steps 1 and 2
-again. The world is kept in the `mc-data` volume.
+To change the version or memory, remove the containers and run steps 1 and 3
+again. The world and plugins are kept in the `mc-data` volume.
 
 ```bash
 sudo docker rm -f playit mc
