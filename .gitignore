@@ -1,0 +1,7 @@
+# Secrets
+.env
+*.pem
+
+# Server data and worlds
+data/
+world*/
